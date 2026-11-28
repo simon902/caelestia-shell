@@ -83,8 +83,14 @@ ColumnLayout {
             const specialWs = mon?.lastIpcObject.specialWorkspace.name;
             if (specialWs?.length > 0)
                 Hypr.dispatch(Hypr.usingLua ? `hl.dsp.workspace.toggle_special("${specialWs.slice(8)}")` : `togglespecialworkspace ${specialWs.slice(8)}`);
-            else if (angleDelta.y < 0 || mon.activeWorkspace?.id > 1)
-                Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ workspace = "r${angleDelta.y > 0 ? "-" : "+"}1" })` : `workspace r${angleDelta.y > 0 ? "-" : "+"}1`);
+            else if (Hypr.usingLua && angleDelta.y !== 0) {
+                // Step through this monitor's workspaces using the dotfiles' hypr function,
+                // falling back to plain relative scrolling if it isn't available
+                const dir = angleDelta.y > 0 ? -1 : 1;
+                const from = mon?.activeWorkspace?.id ?? "nil";
+                Hypr.dispatch(`(function() local ok, f = pcall(require, "utils.functions"); if ok and f.wsmonitor then return f.wsmonitor("focus", ${dir}, ${from}) end; return hl.dsp.focus({ workspace = "r${dir > 0 ? "+" : "-"}1" }) end)()`);
+            } else if (angleDelta.y < 0 || mon.activeWorkspace?.id > 1)
+                Hypr.dispatch(`workspace r${angleDelta.y > 0 ? "-" : "+"}1`);
         } else if (y < screen.height / 2 && Config.bar.scrollActions.volume) {
             // Volume scroll on top half
             if (angleDelta.y > 0)
