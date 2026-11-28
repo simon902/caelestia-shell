@@ -84,10 +84,15 @@ ColumnLayout {
                 return;
 
             const specialWs = Hypr.specialWorkspaceFor(mon)?.address;
-            if (specialWs)
+            if (specialWs) {
                 Hypr.toggleSpecial(specialWs);
-            else if (mon.activeWorkspace && (angleDelta.y < 0 || mon.activeWorkspace.address !== "1"))
-                Hypr.focusWorkspace(`r${angleDelta.y > 0 ? "-" : "+"}1`);
+            } else {
+                // Step through this monitor's workspaces using the dotfiles' hypr function,
+                // falling back to plain relative scrolling if it isn't available
+                const dir = angleDelta.y > 0 ? -1 : 1;
+                const from = Number(mon.activeWorkspace?.address) || "nil";
+                Hypr.dispatch(`(function() local ok, f = pcall(require, "utils.functions"); if ok and f.wsmonitor then return f.wsmonitor("focus", ${dir}, ${from}) end; return hl.dsp.focus({ workspace = "r${dir > 0 ? "+" : "-"}1" }) end)()`);
+            }
         } else if (y < screen.height / 2 && Config.bar.scrollActions.volume) {
             // Volume scroll on top half
             if (angleDelta.y > 0)
