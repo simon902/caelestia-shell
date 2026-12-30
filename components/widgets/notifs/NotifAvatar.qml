@@ -199,6 +199,8 @@ Item {
 
         width: size
         height: size
+        // Loaded on the main thread like VisualAnalyser's copy, see ColouredIcon
+        asynchronous: false
         source: Quickshell.iconPath(root.shownIcon)
         fillMode: Image.PreserveAspectFit
         fadeInLargeAnim: Anim.DefaultEffects

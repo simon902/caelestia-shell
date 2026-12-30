@@ -9,7 +9,9 @@ IconImage {
 
     required property color colour
 
-    asynchronous: true
+    // VisualAnalyser requests the same icon on the main thread, and Qt's shared icon
+    // cache isn't thread safe, so loading it asynchronously can crash
+    asynchronous: false
 
     layer.enabled: true
     layer.effect: Colouriser {
